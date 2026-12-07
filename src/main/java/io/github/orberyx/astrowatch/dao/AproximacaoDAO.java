@@ -13,24 +13,23 @@ public class AproximacaoDAO {
 
     public void salvar(Aproximacao aproximacao) throws SQLException {
 
-        String sql = """
-                INSERT INTO aproximacao (
-                    asteroide_id,
-                    data_aproximacao,
-                    data_aproximacao_completa,
-                    velocidade_kmh,
-                    distancia_km,
-                    distancia_lunar,
-                    corpo_orbitado
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE
-                    data_aproximacao = VALUES(data_aproximacao),
-                    velocidade_kmh = VALUES(velocidade_kmh),
-                    distancia_km = VALUES(distancia_km),
-                    distancia_lunar = VALUES(distancia_lunar),
-                    corpo_orbitado = VALUES(corpo_orbitado)
-                """;
+
+        String sql = "INSERT INTO aproximacao ("
+                + "asteroide_id, "
+                + "data_aproximacao, "
+                + "data_aproximacao_completa, "
+                + "velocidade_kmh, "
+                + "distancia_km, "
+                + "distancia_lunar, "
+                + "corpo_orbitado"
+                + ") VALUES (?, ?, ?, ?, ?, ?, ?) "
+                + "ON DUPLICATE KEY UPDATE "
+                + "data_aproximacao = VALUES(data_aproximacao), "
+                + "velocidade_kmh = VALUES(velocidade_kmh), "
+                + "distancia_km = VALUES(distancia_km), "
+                + "distancia_lunar = VALUES(distancia_lunar), "
+                + "corpo_orbitado = VALUES(corpo_orbitado)";
+
 
         try (
                 Connection connection = DatabaseConnection.getConnection();

@@ -84,4 +84,5 @@ public class Asteroide {
     public void setAproximacoes(List<Aproximacao> aproximacoes) {
         this.aproximacoes = aproximacoes;
     }
+
 }

@@ -1,3 +1,4 @@
+
 package io.github.orberyx.astrowatch.database;
 
 import java.sql.Connection;
@@ -6,22 +7,58 @@ import java.sql.SQLException;
 
 public class DatabaseConnection {
 
+    private static final String SERVER_URL =
+            "jdbc:mysql://localhost:3306/";
+
     private static final String URL =
             "jdbc:mysql://localhost:3306/astrowatch";
 
-    private static final String USER =
+    private static String USER =
             System.getenv("ASTROWATCH_DB_USER");
 
-    private static final String PASSWORD =
+    private static String PASSWORD =
             System.getenv("ASTROWATCH_DB_PASSWORD");
 
-    public static Connection getConnection() throws SQLException {
-//caso alguém sse esqueça:
-        if (USER == null || PASSWORD == null) {
+    public static void configurarCredenciais(
+            String usuario, String senha) {
+
+        USER = usuario;
+        PASSWORD = senha;
+    }
+
+    public static boolean possuiCredenciais() {
+
+        return USER != null
+                && !USER.trim().isEmpty()
+                && PASSWORD != null;
+    }
+
+    private static void verificarCredenciais() {
+
+        if (!possuiCredenciais()) {
+
             throw new IllegalStateException(
-                    "Variáveis de ambiente do banco não configuradas."
+                    "Credenciais do banco nao configuradas."
             );
         }
+    }
+
+    public static Connection getServerConnection()
+            throws SQLException {
+
+        verificarCredenciais();
+
+        return DriverManager.getConnection(
+                SERVER_URL,
+                USER,
+                PASSWORD
+        );
+    }
+
+    public static Connection getConnection()
+            throws SQLException {
+
+        verificarCredenciais();
 
         return DriverManager.getConnection(
                 URL,
