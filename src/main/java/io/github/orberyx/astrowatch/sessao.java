@@ -1,4 +1,4 @@
-package io.github.orberyx.astrowatch.session;
+package io.github.orberyx.astrowatch;
 
 import io.github.orberyx.astrowatch.model.Usuario;
 
@@ -18,8 +18,8 @@ public class Sessao {
         return usuarioLogado != null;
     }
 
-    // ID do usuário autenticado, para uso nos favoritos.
-    // Verificar estaLogado() antes de tudo. Não lembro se abre sem login, preciso checar isso
+    // ID do usuário autenticado, para uso nos favoritos (favorito.usuario_id).
+    // Verifiquem estaLogado() antes, por favor 
     public static int getUsuarioId() {
         if (usuarioLogado == null) {
             throw new IllegalStateException("Nenhum usuário logado.");
