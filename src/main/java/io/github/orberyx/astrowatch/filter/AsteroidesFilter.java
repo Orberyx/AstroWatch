@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class AsteroideFilter {
+public class AsteroidesFilter {
 
     public static List<Asteroide> filtrarPotencialmentePerigosos(List<Asteroide> asteroides) {
         return copiarLista(asteroides).stream()
