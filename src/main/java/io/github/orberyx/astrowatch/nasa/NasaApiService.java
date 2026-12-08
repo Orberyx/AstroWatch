@@ -1,9 +1,11 @@
 package io.github.orberyx.astrowatch.nasa;
+
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,22 +47,29 @@ public class NasaApiService {
         return asteroides;
     }
 
-    private FeedResponseDto chamarApi(String url){
-        HttpClient client = HttpClient.newHttpClient();
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .GET().build();
-
+    private FeedResponseDto chamarApi(String url) {
+        HttpURLConnection connection = null;
         try {
-            HttpResponse<String> response =
-                    client.send(request, HttpResponse.BodyHandlers
-                            .ofString());
-            String jsonString = response.body();
-            Gson gson = new Gson();
-            return gson.fromJson(jsonString, FeedResponseDto.class);
-        }
-        catch (IOException | InterruptedException e) {
+            URL requestUrl = new URL(url);
+            connection = (HttpURLConnection) requestUrl.openConnection();
+            connection.setRequestMethod("GET");
+
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
+                StringBuilder jsonString = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    jsonString.append(line);
+                }
+                Gson gson = new Gson();
+                return gson.fromJson(jsonString.toString(), FeedResponseDto.class);
+            }
+        } catch (IOException e) {
             throw new RuntimeException(e);
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
         }
     }
 }
