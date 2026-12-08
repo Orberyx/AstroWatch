@@ -2,8 +2,7 @@ package io.github.orberyx.astrowatch.auth;
 
 import io.github.orberyx.astrowatch.dao.UsuarioDAO;
 import io.github.orberyx.astrowatch.model.Usuario;
-import io.github.orberyx.astrowatch.session.Sessao;
-// Obs.: a jBCrypt só aceita hashes iniciados com $2a$. Se o hash no banco
+import io.github.orberyx.astrowatch.Sessao;// Obs.: a jBCrypt só aceita hashes iniciados com $2a$. Se o hash no banco
 // começar com $2b$ ou $2y$, use o trequinho at.favre.lib:bcrypt (0.10.2).
 import org.mindrot.jbcrypt.BCrypt;
 

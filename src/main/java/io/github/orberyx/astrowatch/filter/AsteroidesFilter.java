@@ -21,7 +21,7 @@ public class AsteroidesFilter {
 
     public static List<Asteroide> buscarPorNome(List<Asteroide> asteroides, String nome) {
 
-        if (nome == null || nome.isBlank()) {
+        if (nome == null || nome.trim().isEmpty()) {
             return new ArrayList<>();
         }
 
