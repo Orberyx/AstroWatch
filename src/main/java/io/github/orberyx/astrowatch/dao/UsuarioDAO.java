@@ -1,5 +1,6 @@
 package io.github.orberyx.astrowatch.dao;
 
+import io.github.orberyx.astrowatch.auth.ErroBancoException;
 import io.github.orberyx.astrowatch.database.DatabaseConnection;
 import io.github.orberyx.astrowatch.model.Usuario;
 
@@ -28,6 +29,12 @@ public class UsuarioDAO {
             stmt.setString(3, senhaHash);
 
             return stmt.executeUpdate() == 1;
+
+        } catch (IllegalStateException e) {
+
+            throw new ErroBancoException(
+                    "Banco de dados nao configurado.", e
+            );
         }
     }
 
@@ -44,6 +51,12 @@ public class UsuarioDAO {
             try (ResultSet rs = stmt.executeQuery()) {
                 return rs.next();
             }
+
+        } catch (IllegalStateException e) {
+
+            throw new ErroBancoException(
+                    "Banco de dados nao configurado.", e
+            );
         }
     }
 
@@ -61,13 +74,16 @@ public class UsuarioDAO {
                 if (rs.next()) {
                     return rs.getString("senha_hash");
                 }
+
+                return null;
             }
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        } catch (SQLException | IllegalStateException e) {
 
-        return null;
+            throw new ErroBancoException(
+                    "Falha ao consultar a senha do usuario.", e
+            );
+        }
     }
 
     public Usuario buscarUsuario(String username) {
@@ -90,12 +106,15 @@ public class UsuarioDAO {
                             rs.getString("username")
                     );
                 }
+
+                return null;
             }
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        } catch (SQLException | IllegalStateException e) {
 
-        return null;
+            throw new ErroBancoException(
+                    "Falha ao consultar o usuario.", e
+            );
+        }
     }
 }
