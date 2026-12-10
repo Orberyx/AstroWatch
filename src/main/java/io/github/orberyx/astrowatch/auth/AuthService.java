@@ -7,6 +7,7 @@ import io.github.orberyx.astrowatch.Sessao;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
 import java.util.Objects;
 
 public class AuthService {
@@ -19,6 +20,48 @@ public class AuthService {
 
     public AuthService(UsuarioDAO usuarioDAO) {
         this.usuarioDAO = Objects.requireNonNull(usuarioDAO);
+    }
+
+    public boolean cadastrar(
+            String nome,
+            String username,
+            String senha
+    ) throws SQLException {
+
+        if (nome == null || username == null || senha == null) {
+            return false;
+        }
+
+        nome = nome.trim();
+        username = username.trim();
+
+        if (nome.isEmpty() || nome.length() > 100) {
+            return false;
+        }
+
+        if (username.isEmpty() || username.length() > 50) {
+            return false;
+        }
+
+        if (senha.length() < 8
+                || senha.getBytes(StandardCharsets.UTF_8).length > 72) {
+            return false;
+        }
+
+        if (usuarioDAO.existeUsuario(username)) {
+            return false;
+        }
+
+        String senhaHash = BCrypt.hashpw(
+                senha,
+                BCrypt.gensalt(12)
+        );
+
+        return usuarioDAO.cadastrarUsuario(
+                nome,
+                username,
+                senhaHash
+        );
     }
 
     public boolean login(String username, String senha) {
