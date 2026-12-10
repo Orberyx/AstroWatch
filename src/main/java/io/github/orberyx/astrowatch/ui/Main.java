@@ -1,4 +1,5 @@
 package io.github.orberyx.astrowatch.ui;
+import io.github.orberyx.astrowatch.Sessao;
 import javafx.application.Platform;
 import io.github.orberyx.astrowatch.database.DatabaseSetupDialog;
 import javafx.animation.FadeTransition;
@@ -68,8 +69,16 @@ public class Main extends Application {
     }
 
     private void mostrarSelecao() {
-        irPara(TelaSelecao.criar(this::mostrarAgenda, this::mostrarLogin));
-    }
+
+    Sessao.encerrar();
+
+    emailLogado = "";
+
+    irPara(TelaSelecao.criar(
+        this::mostrarAgenda,
+        this::mostrarLogin
+    ));
+}
 
     private void mostrarLogin() {
         // voltar -> selecao | login ok -> animacao da logo -> painel principal
