@@ -9,8 +9,20 @@ import org.mindrot.jbcrypt.BCrypt;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 public class AuthService {
+
+    public static final int NOME_MAX = 100;
+    public static final int USERNAME_MIN = 3;
+    public static final int USERNAME_MAX = 50;
+    public static final int SENHA_MIN = 8;
+    public static final int SENHA_MAX_BYTES = 72;
+
+    private static final int MYSQL_DUPLICATE_ENTRY = 1062;
+
+    private static final Pattern USERNAME_VALIDO =
+            Pattern.compile("[A-Za-z0-9_.-]+");
 
     private final UsuarioDAO usuarioDAO;
 
@@ -26,42 +38,91 @@ public class AuthService {
             String nome,
             String username,
             String senha
-    ) throws SQLException {
+    ) throws CadastroException {
 
-        if (nome == null || username == null || senha == null) {
-            return false;
+        nome = nome == null ? "" : nome.trim();
+
+        username = username == null
+                ? "" : username.trim();
+
+        if (nome.isEmpty()) {
+
+            throw new CadastroException(
+                    "Informe o nome."
+            );
         }
 
-        nome = nome.trim();
-        username = username.trim();
+        if (nome.length() > NOME_MAX) {
 
-        if (nome.isEmpty() || nome.length() > 100) {
-            return false;
+            throw new CadastroException(
+                    "O nome deve ter no máximo 100 caracteres."
+            );
         }
 
-        if (username.isEmpty() || username.length() > 50) {
-            return false;
+        if (username.length() < USERNAME_MIN
+                || username.length() > USERNAME_MAX) {
+
+            throw new CadastroException(
+                    "O usuário deve ter entre 3 e 50 caracteres."
+            );
         }
 
-        if (senha.length() < 8
-                || senha.getBytes(StandardCharsets.UTF_8).length > 72) {
-            return false;
+        if (!USERNAME_VALIDO.matcher(username).matches()) {
+
+            throw new CadastroException(
+                    "Utilize apenas letras sem acento, "
+                    + "números, pontos, hífens e sublinhados."
+            );
         }
 
-        if (usuarioDAO.existeUsuario(username)) {
-            return false;
+        if (senha == null || senha.length() < SENHA_MIN) {
+
+            throw new CadastroException(
+                    "A senha deve ter no mínimo 8 caracteres."
+            );
         }
 
-        String senhaHash = BCrypt.hashpw(
-                senha,
-                BCrypt.gensalt(12)
-        );
+        if (senha.getBytes(StandardCharsets.UTF_8).length
+                > SENHA_MAX_BYTES) {
 
-        return usuarioDAO.cadastrarUsuario(
-                nome,
-                username,
-                senhaHash
-        );
+            throw new CadastroException(
+                    "A senha deve ter no máximo 72 bytes."
+            );
+        }
+
+        try {
+
+            if (usuarioDAO.existeUsuario(username)) {
+
+                throw new CadastroException(
+                        "Este usuário já está em uso."
+                );
+            }
+
+            String senhaHash = BCrypt.hashpw(
+                    senha,
+                    BCrypt.gensalt(12)
+            );
+
+            return usuarioDAO.cadastrarUsuario(
+                    nome,
+                    username,
+                    senhaHash
+            );
+
+        } catch (SQLException e) {
+
+            if (e.getErrorCode() == MYSQL_DUPLICATE_ENTRY) {
+
+                throw new CadastroException(
+                        "Este usuário já está em uso."
+                );
+            }
+
+            throw new ErroBancoException(
+                    "Não foi possível realizar o cadastro.", e
+            );
+        }
     }
 
     public boolean login(String username, String senha) {
@@ -74,16 +135,21 @@ public class AuthService {
 
         username = username.trim();
 
-        if (username.isEmpty() || username.length() > 50) {
+        if (username.isEmpty()
+                || username.length() > USERNAME_MAX) {
+
             return false;
         }
 
         if (senha.isEmpty()
-                || senha.getBytes(StandardCharsets.UTF_8).length > 72) {
+                || senha.getBytes(StandardCharsets.UTF_8).length
+                > SENHA_MAX_BYTES) {
+
             return false;
         }
 
-        String senhaHash = usuarioDAO.buscarSenhaHash(username);
+        String senhaHash =
+                usuarioDAO.buscarSenhaHash(username);
 
         if (senhaHash == null) {
             return false;
@@ -93,7 +159,8 @@ public class AuthService {
             return false;
         }
 
-        Usuario usuario = usuarioDAO.buscarUsuario(username);
+        Usuario usuario =
+                usuarioDAO.buscarUsuario(username);
 
         if (usuario == null) {
             return false;
@@ -108,12 +175,17 @@ public class AuthService {
         Sessao.encerrar();
     }
 
-    private boolean verificarSenha(String senha, String hash) {
+    private boolean verificarSenha(
+            String senha,
+            String hash
+    ) {
 
         try {
+
             return BCrypt.checkpw(senha, hash);
 
         } catch (IllegalArgumentException e) {
+
             return false;
         }
     }
