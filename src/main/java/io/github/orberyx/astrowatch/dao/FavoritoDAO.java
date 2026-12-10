@@ -1,4 +1,3 @@
-
 package io.github.orberyx.astrowatch.dao;
 
 import io.github.orberyx.astrowatch.database.DatabaseConnection;
@@ -8,10 +7,47 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class FavoritoDAO {
 
-    public boolean isFavorito(int usuarioId, String asteroideId)
+    public Set<String> listarIdsFavoritos(int usuarioId)
             throws SQLException {
+
+        String sql = "SELECT asteroide_id "
+                + "FROM favorito "
+                + "WHERE usuario_id = ?";
+
+        Set<String> favoritos = new HashSet<>();
+
+        try (
+                Connection conn =
+                        DatabaseConnection.getConnection();
+
+                PreparedStatement stmt =
+                        conn.prepareStatement(sql)
+        ) {
+
+            stmt.setInt(1, usuarioId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+
+                while (rs.next()) {
+
+                    favoritos.add(
+                            rs.getString("asteroide_id")
+                    );
+                }
+            }
+        }
+
+        return favoritos;
+    }
+
+    public boolean isFavorito(
+            int usuarioId, String asteroideId
+    ) throws SQLException {
 
         String sql = "SELECT 1 FROM favorito "
                 + "WHERE usuario_id = ? "
@@ -34,8 +70,9 @@ public class FavoritoDAO {
         }
     }
 
-    public void adicionar(int usuarioId, String asteroideId)
-            throws SQLException {
+    public void adicionar(
+            int usuarioId, String asteroideId
+    ) throws SQLException {
 
         String sql = "INSERT INTO favorito "
                 + "(usuario_id, asteroide_id) VALUES (?, ?) "
@@ -57,8 +94,9 @@ public class FavoritoDAO {
         }
     }
 
-    public void remover(int usuarioId, String asteroideId)
-            throws SQLException {
+    public void remover(
+            int usuarioId, String asteroideId
+    ) throws SQLException {
 
         String sql = "DELETE FROM favorito "
                 + "WHERE usuario_id = ? "
