@@ -2,12 +2,20 @@ package io.github.orberyx.astrowatch;
 
 import io.github.orberyx.astrowatch.model.Usuario;
 
-public class Sessao {
+import java.util.Objects;
+
+public final class Sessao {
 
     private static Usuario usuarioLogado;
 
+    private Sessao() {
+    }
+
     public static void iniciar(Usuario usuario) {
-        usuarioLogado = usuario;
+        usuarioLogado = Objects.requireNonNull(
+                usuario,
+                "O usuario da sessao nao pode ser nulo."
+        );
     }
 
     public static Usuario getUsuario() {
@@ -18,13 +26,17 @@ public class Sessao {
         return usuarioLogado != null;
     }
 
-    // ID do usuário autenticado, para uso nos favoritos (favorito.usuario_id).
-    // Verifiquem estaLogado() antes, por favor 
     public static int getUsuarioId() {
-        if (usuarioLogado == null) {
-            throw new IllegalStateException("Nenhum usuário logado.");
+
+        Usuario usuario = usuarioLogado;
+
+        if (usuario == null) {
+            throw new IllegalStateException(
+                    "Nenhum usuario logado."
+            );
         }
-        return usuarioLogado.getId();
+
+        return usuario.getId();
     }
 
     public static void encerrar() {
