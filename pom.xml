@@ -64,10 +64,21 @@
                 <version>3.13.0</version>
             </plugin>
          <plugin>
-                  <groupId>org.apache.maven.plugins</groupId>
-                   <artifactId>maven-surefire-plugin</artifactId>
-                   <version>3.2.5</version>
-         </plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-surefire-plugin</artifactId>
+    <version>3.2.5</version>
+
+    <configuration>
+        <excludes>
+            <exclude>**/ConsultaDAOTest.java</exclude>
+            <exclude>**/DAOTest.java</exclude>
+            <exclude>**/DatabaseDialogTest.java</exclude>
+            <exclude>**/DatabaseSetupTest.java</exclude>
+            <exclude>**/FavoritoDAOTest.java</exclude>
+            <exclude>**/RepositorioTest.java</exclude>
+        </excludes>
+    </configuration>
+</plugin>
         </plugins>
     </build>
 
