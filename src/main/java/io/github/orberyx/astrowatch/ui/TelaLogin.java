@@ -2,7 +2,14 @@ package io.github.orberyx.astrowatch.ui;
 
 import io.github.orberyx.astrowatch.auth.AuthService;
 import io.github.orberyx.astrowatch.Sessao;
+import io.github.orberyx.astrowatch.auth.CadastroException;
+import io.github.orberyx.astrowatch.auth.ErroBancoException;
 
+import javafx.event.ActionEvent;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -48,7 +55,12 @@ final class TelaLogin {
 
         Button entrar =
                 Tema.botaoPrimario("Entrar", 350, 52);
+        Button criarConta =
+        Tema.botaoPrimario("Criar conta", 350, 42);
 
+criarConta.setOnAction(ev ->
+        abrirCadastro(authService, usuario, senha)
+);
         Runnable acao = () -> {
 
             String u = usuario.getText() == null
@@ -135,15 +147,16 @@ final class TelaLogin {
         );
 
         form.getChildren().addAll(
-                Tema.marca(),
-                titulo,
-                Tema.rotulo("Usuario"),
-                usuario,
-                Tema.rotulo("Senha"),
-                senha,
-                entrar,
-                mensagem
-        );
+        Tema.marca(),
+        titulo,
+        Tema.rotulo("Usuario"),
+        usuario,
+        Tema.rotulo("Senha"),
+        senha,
+        entrar,
+        criarConta,
+        mensagem
+);
 
         StackPane.setAlignment(
                 form,
@@ -196,4 +209,148 @@ final class TelaLogin {
 
         return raiz;
     }
+    private static void abrirCadastro(
+        AuthService authService,
+        TextField usuarioLogin,
+        PasswordField senhaLogin
+) {
+
+    Dialog<ButtonType> dialog = new Dialog<>();
+
+    dialog.setTitle("AstroWatch - Cadastro");
+    dialog.setHeaderText("Crie sua conta");
+
+    if (usuarioLogin.getScene() != null) {
+        dialog.initOwner(
+                usuarioLogin.getScene().getWindow()
+        );
+    }
+
+    ButtonType cadastrar = new ButtonType(
+            "Cadastrar",
+            ButtonBar.ButtonData.OK_DONE
+    );
+
+    dialog.getDialogPane().getButtonTypes().addAll(
+            cadastrar,
+            ButtonType.CANCEL
+    );
+
+    TextField nome = new TextField();
+    TextField usuario = new TextField();
+
+    PasswordField senha = new PasswordField();
+    PasswordField confirmarSenha = new PasswordField();
+
+    nome.setPromptText("Nome completo");
+    usuario.setPromptText("Nome de usuario");
+    senha.setPromptText("Minimo de 8 caracteres");
+    confirmarSenha.setPromptText("Repita a senha");
+
+    Label mensagem = new Label();
+
+    mensagem.setWrapText(true);
+    mensagem.setStyle("-fx-text-fill: #C62828;");
+
+    VBox formulario = new VBox(
+            10,
+            new Label("Nome"),
+            nome,
+            new Label("Usuario"),
+            usuario,
+            new Label("Senha"),
+            senha,
+            new Label("Confirmar senha"),
+            confirmarSenha,
+            mensagem
+    );
+
+    formulario.setPadding(new Insets(15));
+    formulario.setPrefWidth(350);
+
+    dialog.getDialogPane().setContent(formulario);
+
+    Node botaoCadastrar =
+            dialog.getDialogPane().lookupButton(cadastrar);
+
+    botaoCadastrar.addEventFilter(
+            ActionEvent.ACTION,
+            evento -> {
+
+                mensagem.setText("");
+
+                if (!senha.getText().equals(
+                        confirmarSenha.getText())) {
+
+                    mensagem.setText(
+                            "As senhas nao coincidem."
+                    );
+
+                    evento.consume();
+                    return;
+                }
+
+                try {
+
+                    boolean sucesso = authService.cadastrar(
+                            nome.getText(),
+                            usuario.getText(),
+                            senha.getText()
+                    );
+
+                    if (!sucesso) {
+
+                        mensagem.setText(
+                                "Nao foi possivel criar a conta."
+                        );
+
+                        evento.consume();
+                    }
+
+                } catch (CadastroException e) {
+
+                    mensagem.setText(e.getMessage());
+                    evento.consume();
+
+                } catch (ErroBancoException e) {
+
+                    mensagem.setText(
+                            "Falha na conexao com o banco."
+                    );
+
+                    evento.consume();
+                }
+            }
+    );
+
+    boolean cadastrado = dialog.showAndWait()
+            .filter(cadastrar::equals)
+            .isPresent();
+
+    senha.clear();
+    confirmarSenha.clear();
+
+    if (cadastrado) {
+
+        usuarioLogin.setText(
+                usuario.getText().trim()
+        );
+
+        senhaLogin.clear();
+
+        Alert aviso = new Alert(
+                Alert.AlertType.INFORMATION
+        );
+
+        aviso.setTitle("AstroWatch");
+        aviso.setHeaderText("Cadastro realizado!");
+        aviso.setContentText(
+                "Sua conta foi criada. Agora faca o login."
+        );
+
+        aviso.showAndWait();
+
+        senhaLogin.requestFocus();
+    }
+}
 }
