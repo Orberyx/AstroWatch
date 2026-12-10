@@ -182,33 +182,12 @@ public class Main extends Application {
         };
 
         tarefa.setOnSucceeded(evento -> {
+    abrirPainelAposSincronizacao(true);
+});
 
-            mostrarPrincipal();
-        });
-
-        tarefa.setOnFailed(evento -> {
-
-            Alert alerta = new Alert(
-                    Alert.AlertType.ERROR
-            );
-
-            alerta.setTitle("AstroWatch");
-
-            alerta.setHeaderText(
-                    "Falha na sincronizacao"
-            );
-
-            alerta.setContentText(
-                    "Nao foi possivel atualizar "
-                    + "os dados da NASA. "
-                    + "Verifique a internet, "
-                    + "a chave da API e o MySQL."
-            );
-
-            alerta.showAndWait();
-
-            mostrarSelecao();
-        });
+tarefa.setOnFailed(evento -> {
+    abrirPainelAposSincronizacao(false);
+});
 
         Thread thread = new Thread(
                 tarefa,
@@ -218,6 +197,76 @@ public class Main extends Application {
         thread.setDaemon(true);
         thread.start();
     }
+    private void abrirPainelAposSincronizacao(
+        boolean atualizado
+) {
+
+    try {
+
+        boolean possuiDados =
+                !repositorio.listarProximos7Dias().isEmpty();
+
+        if (!atualizado || !possuiDados) {
+
+            Alert alerta = new Alert(
+                    Alert.AlertType.WARNING
+            );
+
+            alerta.setTitle("AstroWatch");
+
+            if (!atualizado && possuiDados) {
+
+                alerta.setHeaderText(
+                        "Dados nao atualizados"
+                );
+
+                alerta.setContentText(
+                        "Nao foi possivel concluir a "
+                        + "sincronizacao com a NASA. "
+                        + "Os registros disponiveis no "
+                        + "MySQL serao exibidos."
+                );
+
+            } else {
+
+                alerta.setHeaderText(
+                        "Nenhum asteroide disponivel"
+                );
+
+                alerta.setContentText(
+                        "Nao existem aproximacoes "
+                        + "disponiveis para os proximos "
+                        + "7 dias no banco de dados."
+                );
+            }
+
+            alerta.showAndWait();
+        }
+
+        mostrarPrincipal();
+
+    } catch (IllegalStateException e) {
+
+        Alert alerta = new Alert(
+                Alert.AlertType.ERROR
+        );
+
+        alerta.setTitle("AstroWatch");
+
+        alerta.setHeaderText(
+                "Falha no banco de dados"
+        );
+
+        alerta.setContentText(
+                "Nao foi possivel consultar o MySQL. "
+                + "Verifique a conexao com o banco."
+        );
+
+        alerta.showAndWait();
+
+        mostrarSelecao();
+    }
+}
 
     private void mostrarPrincipal() {
 
