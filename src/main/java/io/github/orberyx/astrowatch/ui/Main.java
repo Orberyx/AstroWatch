@@ -131,9 +131,13 @@ public class Main extends Application {
 
     private void mostrarAgenda() {
 
-        irPara(TelaAgenda.criar(
+        Node agenda = TelaAgenda.criar(
                 this::mostrarSelecao
-        ));
+        );
+
+        if (agenda != null) {
+            irPara(agenda);
+        }
     }
 
     private void mostrarAbertura() {
